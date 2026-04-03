@@ -106,9 +106,6 @@ app.post('/api/auth/register', (req, res) => {
   const result = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?,?,?)').run(email, hash, name || '');
   const user = { id: result.lastInsertRowid, email, name: name || '' };
 
-  // Seed sample data for new user
-  seedUserData(user.id);
-
   const token = makeToken(user);
   res.json({ token, user: { id: user.id, email: user.email, name: user.name } });
 });

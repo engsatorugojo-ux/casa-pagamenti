@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 
-// ─── Constants ───────────────────────────────────────────────────────────────
 const API = '/api';
 const CATEGORIES = ['Streaming', 'Utenze', 'Internet', 'Affitto', 'Assicurazione', 'Altro'];
 const FREQUENCIES = ['mensile', 'bimestrale', 'trimestrale', 'annuale'];
@@ -13,13 +12,11 @@ const C = {
   navyLight: '#2A3A5C', navyDark: '#0F1A30', creamDark: '#E8E0D0', creamLight: '#FAF7F2',
 };
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 const fmt = (n) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(n);
 const today = () => new Date();
 const pad = (n) => String(n).padStart(2, '0');
 const toDateStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-// Token-aware fetch
 let _token = null;
 function setToken(t) { _token = t; }
 function getToken() { return _token; }
@@ -29,8 +26,7 @@ async function api(path, opts = {}) {
   const token = getToken();
   if (token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(`${API}${path}`, {
-    headers,
-    ...opts,
+    headers, ...opts,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
   if (res.status === 401) {
@@ -57,7 +53,7 @@ function monthlyEquivalent(amount, freq) {
 
 // ─── Auth Screen ─────────────────────────────────────────────────────────────
 function AuthScreen({ onAuth }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -68,7 +64,6 @@ function AuthScreen({ onAuth }) {
     setError('');
     if (!email || !password) { setError('Inserisci email e password'); return; }
     if (mode === 'register' && password.length < 6) { setError('La password deve avere almeno 6 caratteri'); return; }
-
     setLoading(true);
     try {
       const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
@@ -82,130 +77,79 @@ function AuthScreen({ onAuth }) {
     }
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') handleSubmit();
-  };
+  const handleKeyDown = (e) => { if (e.key === 'Enter') handleSubmit(); };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: C.cream, fontFamily: 'DM Sans, sans-serif' }}>
-      {/* Background decoration */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full opacity-[0.03]" style={{ background: C.navy }} />
         <div className="absolute -bottom-48 -left-48 w-[500px] h-[500px] rounded-full opacity-[0.03]" style={{ background: C.amber }} />
       </div>
-
       <div className="w-full max-w-md relative">
-        {/* Logo */}
         <div className="text-center mb-8">
           <div className="text-5xl mb-4">🏛️</div>
-          <h1 className="text-3xl font-bold" style={{ color: C.navy, fontFamily: 'Playfair Display, serif' }}>
-            Casa Pagamenti
-          </h1>
-          <p className="text-sm mt-2 opacity-50" style={{ color: C.navy }}>
-            Gestione intelligente delle spese domestiche
-          </p>
+          <h1 className="text-3xl font-bold" style={{ color: C.navy, fontFamily: 'Playfair Display, serif' }}>Casa Pagamenti</h1>
+          <p className="text-sm mt-2 opacity-50" style={{ color: C.navy }}>Gestione intelligente delle spese domestiche</p>
         </div>
-
-        {/* Card */}
         <div className="rounded-2xl shadow-xl overflow-hidden" style={{ background: 'white' }}>
-          {/* Tab Switcher */}
           <div className="flex" style={{ borderBottom: `1px solid ${C.creamDark}` }}>
-            {[
-              { id: 'login', label: 'Accedi' },
-              { id: 'register', label: 'Registrati' },
-            ].map(tab => (
-              <button key={tab.id}
-                onClick={() => { setMode(tab.id); setError(''); }}
+            {[{ id: 'login', label: 'Accedi' }, { id: 'register', label: 'Registrati' }].map(tab => (
+              <button key={tab.id} onClick={() => { setMode(tab.id); setError(''); }}
                 className="flex-1 py-4 text-sm font-semibold transition-all relative"
                 style={{ color: mode === tab.id ? C.navy : `${C.navy}50` }}>
                 {tab.label}
-                {mode === tab.id && (
-                  <div className="absolute bottom-0 left-1/4 right-1/4 h-[3px] rounded-t-full" style={{ background: C.amber }} />
-                )}
+                {mode === tab.id && <div className="absolute bottom-0 left-1/4 right-1/4 h-[3px] rounded-t-full" style={{ background: C.amber }} />}
               </button>
             ))}
           </div>
-
           <div className="p-6 space-y-4">
-            {/* Error */}
             {error && (
-              <div className="px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2"
-                   style={{ background: `${C.red}10`, color: C.red }}>
+              <div className="px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2" style={{ background: `${C.red}10`, color: C.red }}>
                 <span>⚠️</span> {error}
               </div>
             )}
-
-            {/* Name field (register only) */}
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>
-                  Nome (opzionale)
-                </label>
-                <input
-                  type="text" value={name} onChange={e => setName(e.target.value)} onKeyDown={handleKeyDown}
-                  placeholder="Mario Rossi"
-                  className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2"
-                  style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy, '--tw-ring-color': C.amber }}
-                />
+                <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>Nome (opzionale)</label>
+                <input type="text" value={name} onChange={e => setName(e.target.value)} onKeyDown={handleKeyDown}
+                  placeholder="Mario Rossi" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2"
+                  style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy }} />
               </div>
             )}
-
-            {/* Email */}
             <div>
-              <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>
-                Email
-              </label>
-              <input
-                type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={handleKeyDown}
-                placeholder="mario@esempio.it"
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2"
-                style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy }}
-              />
+              <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>Email</label>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} onKeyDown={handleKeyDown}
+                placeholder="mario@esempio.it" className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2"
+                style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy }} />
             </div>
-
-            {/* Password */}
             <div>
-              <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>
-                Password
-              </label>
-              <input
-                type="password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={handleKeyDown}
+              <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50" style={{ color: C.navy }}>Password</label>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} onKeyDown={handleKeyDown}
                 placeholder={mode === 'register' ? 'Minimo 6 caratteri' : '••••••••'}
                 className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2"
-                style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy }}
-              />
+                style={{ background: C.cream, border: `1px solid ${C.creamDark}`, color: C.navy }} />
             </div>
-
-            {/* Submit */}
-            <button
-              onClick={handleSubmit}
-              disabled={loading}
+            <button onClick={handleSubmit} disabled={loading}
               className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 disabled:opacity-50 shadow-lg"
               style={{ background: C.navy }}>
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Caricamento...
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Caricamento...
                 </span>
               ) : mode === 'login' ? 'Accedi' : 'Crea Account'}
             </button>
           </div>
         </div>
-
-        {/* Footer */}
-        <p className="text-center text-xs mt-6 opacity-40" style={{ color: C.navy }}>
-          © {new Date().getFullYear()} Casa Pagamenti · Made in Italia 🇮🇹
-        </p>
+        <p className="text-center text-xs mt-6 opacity-40" style={{ color: C.navy }}>© {new Date().getFullYear()} Casa Pagamenti · Made in Italia 🇮🇹</p>
       </div>
     </div>
   );
 }
 
-// ─── Main App Component ──────────────────────────────────────────────────────
+// ─── App Root ────────────────────────────────────────────────────────────────
 export default function App() {
   const [token, setTokenState] = useState(null);
   const [user, setUser] = useState(null);
-  const [authChecked, setAuthChecked] = useState(true); // no localStorage, so immediately ready
 
   const handleAuth = (newToken, userData) => {
     setToken(newToken);
@@ -219,21 +163,17 @@ export default function App() {
     setUser(null);
   };
 
-  // Listen for auth expiration
   useEffect(() => {
     const handler = () => handleLogout();
     window.addEventListener('auth-expired', handler);
     return () => window.removeEventListener('auth-expired', handler);
   }, []);
 
-  if (!token) {
-    return <AuthScreen onAuth={handleAuth} />;
-  }
-
+  if (!token) return <AuthScreen onAuth={handleAuth} />;
   return <MainApp user={user} onLogout={handleLogout} />;
 }
 
-// ─── Main App (authenticated) ────────────────────────────────────────────────
+// ─── Main App ────────────────────────────────────────────────────────────────
 function MainApp({ user, onLogout }) {
   const [houses, setHouses] = useState([]);
   const [bills, setBills] = useState([]);
@@ -258,9 +198,7 @@ function MainApp({ user, onLogout }) {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [h, b, d] = await Promise.all([
-        api('/houses'), api('/bills'), api('/dashboard'),
-      ]);
+      const [h, b, d] = await Promise.all([api('/houses'), api('/bills'), api('/dashboard')]);
       setHouses(h);
       setBills(b);
       setDashboard(d);
@@ -277,7 +215,6 @@ function MainApp({ user, onLogout }) {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  // ─── Handlers ───────────────────────────────────────────────────────────────
   const handleSaveHouse = async (data) => {
     try {
       if (data.id) {
@@ -285,7 +222,7 @@ function MainApp({ user, onLogout }) {
         showToast('Casa aggiornata');
       } else {
         await api('/houses', { method: 'POST', body: data });
-        showToast('Casa aggiunta');
+        showToast('Casa aggiunta! Ora puoi aggiungere abbonamenti.');
       }
       setModal(null);
       fetchAll();
@@ -313,9 +250,11 @@ function MainApp({ user, onLogout }) {
         showToast('Abbonamento aggiornato');
       } else {
         await api('/bills', { method: 'POST', body: data });
-        showToast('Abbonamento aggiunto');
+        showToast('Abbonamento aggiunto ✓');
       }
       setModal(null);
+      // Switch to bills tab so user sees the new entry
+      setActiveTab('bills');
       fetchAll();
     } catch (e) { showToast(e.message, 'error'); }
   };
@@ -338,13 +277,7 @@ function MainApp({ user, onLogout }) {
     try {
       await api('/payments', {
         method: 'POST',
-        body: {
-          bill_id: bill.id,
-          paid_date: toDateStr(now),
-          period_month: now.getMonth() + 1,
-          period_year: now.getFullYear(),
-          amount: bill.amount,
-        }
+        body: { bill_id: bill.id, paid_date: toDateStr(now), period_month: now.getMonth() + 1, period_year: now.getFullYear(), amount: bill.amount }
       });
       showToast(`${bill.name} segnato come pagato ✓`);
       fetchAll();
@@ -367,7 +300,15 @@ function MainApp({ user, onLogout }) {
     });
   };
 
-  // ─── Filtered Data ─────────────────────────────────────────────────────────
+  const openAddBill = () => {
+    if (houses.length === 0) {
+      showToast('Prima aggiungi una casa!', 'error');
+      setModal({ type: 'house', data: null });
+      return;
+    }
+    setModal({ type: 'bill', data: selectedHouse ? { house_id: selectedHouse } : null });
+  };
+
   const filteredBills = bills.filter(b => {
     if (selectedHouse && b.house_id !== selectedHouse) return false;
     if (filterCategory && b.category !== filterCategory) return false;
@@ -384,7 +325,6 @@ function MainApp({ user, onLogout }) {
   const getBillStatus = (billId) => dashboard?.bills_detail?.find(d => d.id === billId)?.status || 'upcoming';
   const getPaymentForBill = (billId) => payments.find(p => p.bill_id === billId);
 
-  // ─── Loading Screen ────────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ background: C.cream, fontFamily: 'DM Sans, sans-serif' }}>
@@ -397,42 +337,91 @@ function MainApp({ user, onLogout }) {
     );
   }
 
+  // ─── Empty State (no houses yet) ───────────────────────────────────────────
+  if (houses.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: C.cream, fontFamily: 'DM Sans, sans-serif', color: C.navy }}>
+        {toast && (
+          <div className="fixed top-4 right-4 z-[100] animate-slide-in">
+            <div className="px-5 py-3 rounded-xl shadow-lg text-white text-sm font-medium flex items-center gap-2"
+                 style={{ background: toast.type === 'error' ? C.red : C.green }}>
+              <span>{toast.type === 'error' ? '✕' : '✓'}</span> {toast.msg}
+            </div>
+          </div>
+        )}
+        {modal && <Modal modal={modal} setModal={setModal} houses={houses} onSaveBill={handleSaveBill} onSaveHouse={handleSaveHouse} />}
+
+        <div className="w-full max-w-lg text-center">
+          <div className="text-6xl mb-6">🏠</div>
+          <h1 className="text-3xl font-bold mb-3" style={{ fontFamily: 'Playfair Display, serif' }}>Benvenuto{user?.name ? `, ${user.name}` : ''}!</h1>
+          <p className="text-base opacity-60 mb-2">Inizia aggiungendo la tua prima casa o proprietà.</p>
+          <p className="text-sm opacity-40 mb-8">Potrai poi aggiungere abbonamenti, bollette e tracciare i pagamenti per ogni casa.</p>
+
+          <div className="rounded-2xl p-8 mb-6" style={{ background: 'white', boxShadow: '0 2px 12px rgba(26,39,68,0.08)' }}>
+            <div className="flex flex-col items-center gap-4">
+              <div className="flex gap-3">
+                {['🏡', '🏢', '🏘️'].map((icon, i) => (
+                  <div key={i} className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl" style={{ background: `${C.amber}15` }}>{icon}</div>
+                ))}
+              </div>
+              <div>
+                <h3 className="font-bold text-lg mb-1" style={{ fontFamily: 'Playfair Display, serif' }}>Come funziona</h3>
+                <div className="text-sm opacity-60 space-y-1">
+                  <p>① Aggiungi una casa (es. "Casa Milano")</p>
+                  <p>② Inserisci gli abbonamenti e le bollette</p>
+                  <p>③ Segna i pagamenti e tieni tutto sotto controllo</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button onClick={() => setModal({ type: 'house', data: null })}
+            className="px-8 py-4 rounded-2xl text-base font-bold text-white transition-all hover:opacity-90 shadow-lg"
+            style={{ background: C.navy }}>
+            🏠 Aggiungi la tua prima casa
+          </button>
+
+          <div className="mt-6">
+            <button onClick={onLogout} className="text-sm opacity-40 hover:opacity-70 transition-all">Esci dall'account</button>
+          </div>
+        </div>
+
+        <style>{`
+          @keyframes slide-in { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+          .animate-slide-in { animation: slide-in 0.3s ease-out; }
+        `}</style>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex" style={{ background: C.cream, fontFamily: 'DM Sans, sans-serif', color: C.navy }}>
-      {/* Toast */}
       {toast && (
         <div className="fixed top-4 right-4 z-[100] animate-slide-in">
           <div className="px-5 py-3 rounded-xl shadow-lg text-white text-sm font-medium flex items-center gap-2"
                style={{ background: toast.type === 'error' ? C.red : C.green }}>
-            <span>{toast.type === 'error' ? '✕' : '✓'}</span>
-            {toast.msg}
+            <span>{toast.type === 'error' ? '✕' : '✓'}</span> {toast.msg}
           </div>
         </div>
       )}
 
-      {/* Confirm Dialog */}
       {confirmDialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(26,39,68,0.5)' }}>
           <div className="rounded-2xl shadow-2xl p-6 max-w-sm w-full" style={{ background: C.creamLight }}>
             <h3 className="text-lg font-bold mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>{confirmDialog.title}</h3>
             <p className="text-sm mb-6 opacity-70">{confirmDialog.message}</p>
             <div className="flex gap-3 justify-end">
-              <button className="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:opacity-80"
-                      style={{ background: C.creamDark }} onClick={() => setConfirmDialog(null)}>Annulla</button>
-              <button className="px-4 py-2 rounded-lg text-sm font-medium text-white transition-all hover:opacity-80"
-                      style={{ background: C.red }} onClick={confirmDialog.onConfirm}>Conferma</button>
+              <button className="px-4 py-2 rounded-lg text-sm font-medium transition-all hover:opacity-80" style={{ background: C.creamDark }} onClick={() => setConfirmDialog(null)}>Annulla</button>
+              <button className="px-4 py-2 rounded-lg text-sm font-medium text-white transition-all hover:opacity-80" style={{ background: C.red }} onClick={confirmDialog.onConfirm}>Conferma</button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal */}
-      {modal && <Modal modal={modal} setModal={setModal} houses={houses}
-                       onSaveBill={handleSaveBill} onSaveHouse={handleSaveHouse} />}
+      {modal && <Modal modal={modal} setModal={setModal} houses={houses} onSaveBill={handleSaveBill} onSaveHouse={handleSaveHouse} />}
 
       {/* Mobile Header */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between shadow-sm"
-           style={{ background: C.navy }}>
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 px-4 py-3 flex items-center justify-between shadow-sm" style={{ background: C.navy }}>
         <button onClick={() => setSidebarOpen(!sidebarOpen)} className="text-white p-1">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -440,52 +429,37 @@ function MainApp({ user, onLogout }) {
         </button>
         <h1 className="text-white font-bold" style={{ fontFamily: 'Playfair Display, serif' }}>Casa Pagamenti</h1>
         <button onClick={() => setShowUserMenu(!showUserMenu)} className="text-white/70 hover:text-white p-1">
-          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold"
-               style={{ background: `${C.amber}40` }}>
+          <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" style={{ background: `${C.amber}40` }}>
             {(user?.name || user?.email || '?')[0].toUpperCase()}
           </div>
         </button>
       </div>
 
-      {/* Sidebar Overlay */}
-      {sidebarOpen && (
-        <div className="lg:hidden fixed inset-0 z-40" style={{ background: 'rgba(0,0,0,0.4)' }}
-             onClick={() => setSidebarOpen(false)} />
-      )}
+      {sidebarOpen && <div className="lg:hidden fixed inset-0 z-40" style={{ background: 'rgba(0,0,0,0.4)' }} onClick={() => setSidebarOpen(false)} />}
 
       {/* Sidebar */}
       <aside className={`fixed lg:static z-40 top-0 left-0 h-full w-72 transition-transform duration-300 ease-in-out
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        flex flex-col shadow-xl lg:shadow-none`}
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} flex flex-col shadow-xl lg:shadow-none`}
         style={{ background: C.navy }}>
-
         <div className="p-6 pb-4">
           <h1 className="text-xl font-bold text-white flex items-center gap-2" style={{ fontFamily: 'Playfair Display, serif' }}>
             <span className="text-2xl">🏛️</span> Casa Pagamenti
           </h1>
           <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.5)' }}>Gestione abbonamenti e bollette</p>
         </div>
-
         <div className="px-4 mb-2">
-          <div className="text-xs font-semibold uppercase tracking-wider mb-3 px-2" style={{ color: 'rgba(255,255,255,0.4)' }}>
-            Le tue case
-          </div>
+          <div className="text-xs font-semibold uppercase tracking-wider mb-3 px-2" style={{ color: 'rgba(255,255,255,0.4)' }}>Le tue case</div>
         </div>
-
         <div className="flex-1 overflow-y-auto px-3 space-y-1">
           <button onClick={() => { setSelectedHouse(null); setSidebarOpen(false); }}
-            className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3
-              ${!selectedHouse ? 'text-white' : 'hover:bg-white/5'}`}
+            className={`w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3 ${!selectedHouse ? 'text-white' : 'hover:bg-white/5'}`}
             style={!selectedHouse ? { background: 'rgba(232,168,56,0.2)', color: C.amber } : { color: 'rgba(255,255,255,0.7)' }}>
-            <span className="text-lg">🏘️</span>
-            <span>Tutte le case</span>
+            <span className="text-lg">🏘️</span><span>Tutte le case</span>
           </button>
-
           {houses.map(h => (
             <div key={h.id} className="group flex items-center">
               <button onClick={() => { setSelectedHouse(h.id); setSidebarOpen(false); }}
-                className={`flex-1 text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3
-                  ${selectedHouse === h.id ? 'text-white' : 'hover:bg-white/5'}`}
+                className={`flex-1 text-left px-3 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3 ${selectedHouse === h.id ? 'text-white' : 'hover:bg-white/5'}`}
                 style={selectedHouse === h.id ? { background: 'rgba(232,168,56,0.2)', color: C.amber } : { color: 'rgba(255,255,255,0.7)' }}>
                 <span className="text-lg">{h.icon}</span>
                 <div className="flex-1 min-w-0">
@@ -494,36 +468,28 @@ function MainApp({ user, onLogout }) {
                 </div>
               </button>
               <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-0.5 mr-1">
-                <button onClick={() => setModal({ type: 'house', data: h })}
-                  className="p-1 rounded text-white/40 hover:text-white/80 hover:bg-white/10 text-xs">✏️</button>
-                <button onClick={() => handleDeleteHouse(h.id, h.name)}
-                  className="p-1 rounded text-white/40 hover:text-red-400 hover:bg-white/10 text-xs">🗑️</button>
+                <button onClick={() => setModal({ type: 'house', data: h })} className="p-1 rounded text-white/40 hover:text-white/80 hover:bg-white/10 text-xs">✏️</button>
+                <button onClick={() => handleDeleteHouse(h.id, h.name)} className="p-1 rounded text-white/40 hover:text-red-400 hover:bg-white/10 text-xs">🗑️</button>
               </div>
             </div>
           ))}
         </div>
-
         <div className="p-4 space-y-2">
           <button onClick={() => setModal({ type: 'house', data: null })}
             className="w-full py-2.5 rounded-xl text-sm font-semibold transition-all hover:opacity-90 flex items-center justify-center gap-2"
             style={{ background: 'rgba(232,168,56,0.15)', color: C.amber }}>
             <span className="text-lg">+</span> Aggiungi Casa
           </button>
-
-          {/* User section */}
           <div className="hidden lg:block pt-2" style={{ borderTop: '1px solid rgba(255,255,255,0.1)' }}>
             <div className="flex items-center gap-3 px-2 py-2">
-              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
-                   style={{ background: `${C.amber}30`, color: C.amber }}>
+              <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: `${C.amber}30`, color: C.amber }}>
                 {(user?.name || user?.email || '?')[0].toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-xs text-white/80 truncate">{user?.name || 'Utente'}</div>
                 <div className="text-xs text-white/40 truncate">{user?.email}</div>
               </div>
-              <button onClick={onLogout}
-                className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-all"
-                title="Esci">
+              <button onClick={onLogout} className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-all" title="Esci">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
@@ -533,20 +499,17 @@ function MainApp({ user, onLogout }) {
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main */}
       <main className="flex-1 min-w-0 lg:ml-0 pt-14 lg:pt-0">
-        {/* Mobile user menu dropdown */}
         {showUserMenu && (
           <div className="lg:hidden fixed top-14 right-2 z-50 rounded-xl shadow-xl p-3 min-w-[200px]" style={{ background: 'white' }}>
-            <div className="px-3 py-2 text-sm font-medium" style={{ color: C.navy }}>{user?.name || 'Utente'}</div>
+            <div className="px-3 py-2 text-sm font-medium">{user?.name || 'Utente'}</div>
             <div className="px-3 py-1 text-xs opacity-50 mb-2">{user?.email}</div>
             <button onClick={() => { setShowUserMenu(false); onLogout(); }}
-              className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-red-50 transition-all flex items-center gap-2"
-              style={{ color: C.red }}>
+              className="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-red-50 transition-all flex items-center gap-2" style={{ color: C.red }}>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              Esci
+              </svg>Esci
             </button>
           </div>
         )}
@@ -562,20 +525,18 @@ function MainApp({ user, onLogout }) {
                   { id: 'history', label: 'Storico', icon: '📜' },
                 ].map(tab => (
                   <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                    className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2
-                      ${activeTab === tab.id ? 'shadow-sm' : 'hover:bg-black/5'}`}
+                    className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${activeTab === tab.id ? 'shadow-sm' : 'hover:bg-black/5'}`}
                     style={activeTab === tab.id ? { background: C.navy, color: 'white' } : {}}>
                     <span className="hidden sm:inline">{tab.icon}</span> {tab.label}
                   </button>
                 ))}
               </div>
-              {activeTab === 'bills' && (
-                <button onClick={() => setModal({ type: 'bill', data: null })}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 flex items-center gap-2 shadow-md"
-                  style={{ background: C.amber }}>
-                  <span>+</span> <span className="hidden sm:inline">Nuovo Abbonamento</span>
-                </button>
-              )}
+              {/* Always show "add bill" button — on every tab */}
+              <button onClick={openAddBill}
+                className="px-4 py-2 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 flex items-center gap-2 shadow-md"
+                style={{ background: C.amber }}>
+                <span>+</span> <span className="hidden sm:inline">Nuovo Abbonamento</span>
+              </button>
             </div>
           </div>
         </div>
@@ -585,22 +546,17 @@ function MainApp({ user, onLogout }) {
             <h2 className="text-2xl lg:text-3xl font-bold" style={{ fontFamily: 'Playfair Display, serif' }}>
               {selectedHouse ? houses.find(h => h.id === selectedHouse)?.name : 'Panoramica Generale'}
             </h2>
-            {selectedHouse && (
-              <p className="text-sm mt-1 opacity-50">{houses.find(h => h.id === selectedHouse)?.address}</p>
-            )}
+            {selectedHouse && <p className="text-sm mt-1 opacity-50">{houses.find(h => h.id === selectedHouse)?.address}</p>}
           </div>
 
           {activeTab === 'dashboard' && <DashboardView dashboard={dashboard} houses={houses} selectedHouse={selectedHouse}
-            bills={bills} payments={payments} onMarkPaid={handleMarkPaid} getBillStatus={getBillStatus}
-            getPaymentForBill={getPaymentForBill} onUndoPayment={handleUndoPayment} />}
-
+            bills={bills} onMarkPaid={handleMarkPaid} openAddBill={openAddBill} />}
           {activeTab === 'bills' && <BillsView bills={filteredBills} search={search} setSearch={setSearch}
             filterCategory={filterCategory} setFilterCategory={setFilterCategory}
             filterStatus={filterStatus} setFilterStatus={setFilterStatus}
             getBillStatus={getBillStatus} getPaymentForBill={getPaymentForBill}
             onEdit={(b) => setModal({ type: 'bill', data: b })} onDelete={handleDeleteBill}
-            onMarkPaid={handleMarkPaid} onUndoPayment={handleUndoPayment} />}
-
+            onMarkPaid={handleMarkPaid} onUndoPayment={handleUndoPayment} openAddBill={openAddBill} />}
           {activeTab === 'history' && <HistoryView selectedHouse={selectedHouse} />}
         </div>
       </main>
@@ -617,14 +573,12 @@ function MainApp({ user, onLogout }) {
   );
 }
 
-// ─── Dashboard View ──────────────────────────────────────────────────────────
-function DashboardView({ dashboard, houses, selectedHouse, bills, onMarkPaid }) {
+// ─── Dashboard ───────────────────────────────────────────────────────────────
+function DashboardView({ dashboard, houses, selectedHouse, bills, onMarkPaid, openAddBill }) {
   if (!dashboard) return null;
-
   const houseBills = selectedHouse ? bills.filter(b => b.house_id === selectedHouse) : bills;
   const houseMonthly = houseBills.reduce((s, b) => s + monthlyEquivalent(b.amount, b.frequency), 0);
   const details = (dashboard.bills_detail || []).filter(b => !selectedHouse || b.house_id === selectedHouse);
-
   const overdue = details.filter(d => d.status === 'overdue');
   const dueSoon = details.filter(d => d.status === 'due_soon');
   const paid = details.filter(d => d.status === 'paid');
@@ -637,14 +591,39 @@ function DashboardView({ dashboard, houses, selectedHouse, bills, onMarkPaid }) 
     { label: 'Pagati', value: paid.length, icon: '✅', color: C.green, bg: `${C.green}15` },
   ];
 
+  // Empty dashboard
+  if (bills.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((s, i) => (
+            <div key={i} className="rounded-2xl p-5" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-3" style={{ background: s.bg }}>{s.icon}</div>
+              <div className="text-2xl font-bold" style={{ color: s.color, fontFamily: 'Playfair Display, serif' }}>{s.value}</div>
+              <div className="text-xs mt-1 opacity-50 font-medium">{s.label}</div>
+            </div>
+          ))}
+        </div>
+        <div className="text-center py-12 rounded-2xl" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
+          <div className="text-5xl mb-4">📋</div>
+          <h3 className="text-xl font-bold mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>Nessun abbonamento ancora</h3>
+          <p className="text-sm opacity-50 mb-6 max-w-sm mx-auto">Aggiungi il tuo primo abbonamento o bolletta per iniziare a tracciare le tue spese domestiche.</p>
+          <button onClick={openAddBill}
+            className="px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 shadow-md"
+            style={{ background: C.amber }}>
+            + Aggiungi il primo abbonamento
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s, i) => (
           <div key={i} className="rounded-2xl p-5 transition-all hover:shadow-md" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-            <div className="flex items-start justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: s.bg }}>{s.icon}</div>
-            </div>
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg mb-3" style={{ background: s.bg }}>{s.icon}</div>
             <div className="text-2xl font-bold" style={{ color: s.color, fontFamily: 'Playfair Display, serif' }}>{s.value}</div>
             <div className="text-xs mt-1 opacity-50 font-medium">{s.label}</div>
           </div>
@@ -656,30 +635,25 @@ function DashboardView({ dashboard, houses, selectedHouse, bills, onMarkPaid }) 
           {overdue.map(b => <BillRow key={b.id} bill={b} status="overdue" onMarkPaid={onMarkPaid} />)}
         </StatusSection>
       )}
-
       {dueSoon.length > 0 && (
         <StatusSection icon="🟡" title="Scadenza nei prossimi 7 giorni" color={C.amber} count={dueSoon.length}>
           {dueSoon.map(b => <BillRow key={b.id} bill={b} status="due_soon" onMarkPaid={onMarkPaid} />)}
         </StatusSection>
       )}
-
       {upcoming.length > 0 && (
         <StatusSection icon="📅" title="In arrivo questo mese" color={C.navy} count={upcoming.length} subtle>
           {upcoming.map(b => <BillRow key={b.id} bill={b} status="upcoming" onMarkPaid={onMarkPaid} />)}
         </StatusSection>
       )}
-
       {paid.length > 0 && (
         <StatusSection icon="✅" title="Pagati questo mese" color={C.green} count={paid.length}>
           {paid.map(b => <BillRow key={b.id} bill={b} status="paid" />)}
         </StatusSection>
       )}
 
-      {!selectedHouse && houses.length > 0 && (
+      {!selectedHouse && houses.length > 1 && (
         <div className="rounded-2xl overflow-hidden" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-          <div className="px-5 py-4">
-            <h3 className="font-bold" style={{ fontFamily: 'Playfair Display, serif' }}>Riepilogo per Casa</h3>
-          </div>
+          <div className="px-5 py-4"><h3 className="font-bold" style={{ fontFamily: 'Playfair Display, serif' }}>Riepilogo per Casa</h3></div>
           <div className="divide-y" style={{ borderColor: '#f5f5f5' }}>
             {houses.map(h => {
               const hb = bills.filter(b => b.house_id === h.id);
@@ -705,7 +679,6 @@ function DashboardView({ dashboard, houses, selectedHouse, bills, onMarkPaid }) 
   );
 }
 
-// ─── Status Section ──────────────────────────────────────────────────────────
 function StatusSection({ icon, title, color, count, children, subtle }) {
   return (
     <div className="rounded-2xl overflow-hidden"
@@ -720,7 +693,6 @@ function StatusSection({ icon, title, color, count, children, subtle }) {
   );
 }
 
-// ─── Bill Row ────────────────────────────────────────────────────────────────
 function BillRow({ bill, status, onMarkPaid }) {
   const dotColor = status === 'paid' ? C.green : status === 'overdue' ? C.red : status === 'due_soon' ? C.amber : C.navy + '40';
   return (
@@ -736,14 +708,10 @@ function BillRow({ bill, status, onMarkPaid }) {
         <div className="text-xs opacity-50">scad. {bill.due_day}/{pad(today().getMonth() + 1)}</div>
       </div>
       {status !== 'paid' && onMarkPaid && (
-        <button onClick={() => onMarkPaid(bill)}
-          className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:opacity-90 flex-shrink-0"
-          style={{ background: C.green }}>Paga ✓</button>
+        <button onClick={() => onMarkPaid(bill)} className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:opacity-90 flex-shrink-0" style={{ background: C.green }}>Paga ✓</button>
       )}
       {status === 'paid' && (
-        <span className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0" style={{ background: `${C.green}15`, color: C.green }}>
-          Pagato ✓
-        </span>
+        <span className="ml-2 px-3 py-1.5 rounded-lg text-xs font-semibold flex-shrink-0" style={{ background: `${C.green}15`, color: C.green }}>Pagato ✓</span>
       )}
     </div>
   );
@@ -751,7 +719,22 @@ function BillRow({ bill, status, onMarkPaid }) {
 
 // ─── Bills View ──────────────────────────────────────────────────────────────
 function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory, filterStatus, setFilterStatus,
-  getBillStatus, getPaymentForBill, onEdit, onDelete, onMarkPaid, onUndoPayment }) {
+  getBillStatus, getPaymentForBill, onEdit, onDelete, onMarkPaid, onUndoPayment, openAddBill }) {
+
+  if (bills.length === 0 && !search && !filterCategory && !filterStatus) {
+    return (
+      <div className="text-center py-16 rounded-2xl" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
+        <div className="text-5xl mb-4">📋</div>
+        <h3 className="text-xl font-bold mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>Nessun abbonamento</h3>
+        <p className="text-sm opacity-50 mb-6 max-w-sm mx-auto">Aggiungi Netflix, bollette, affitto o qualsiasi spesa ricorrente.</p>
+        <button onClick={openAddBill}
+          className="px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 shadow-md"
+          style={{ background: C.amber }}>
+          + Aggiungi abbonamento
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -759,8 +742,7 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
         <div className="flex-1 min-w-[200px]">
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40">🔍</span>
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Cerca abbonamento..."
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Cerca abbonamento..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm border-none outline-none"
               style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }} />
           </div>
@@ -783,14 +765,13 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
 
       {bills.length === 0 ? (
         <div className="text-center py-16 rounded-2xl" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-          <div className="text-4xl mb-3">📭</div>
-          <div className="font-semibold">Nessun abbonamento trovato</div>
-          <div className="text-sm opacity-50 mt-1">Prova a modificare i filtri o aggiungi un nuovo abbonamento</div>
+          <div className="text-4xl mb-3">🔍</div>
+          <div className="font-semibold">Nessun risultato</div>
+          <div className="text-sm opacity-50 mt-1">Prova a modificare i filtri di ricerca</div>
         </div>
       ) : (
         <div className="rounded-2xl overflow-hidden" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-          <div className="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs font-semibold uppercase tracking-wider opacity-40"
-               style={{ borderBottom: '1px solid #f0f0f0' }}>
+          <div className="hidden lg:grid grid-cols-12 gap-4 px-5 py-3 text-xs font-semibold uppercase tracking-wider opacity-40" style={{ borderBottom: '1px solid #f0f0f0' }}>
             <div className="col-span-4">Abbonamento</div>
             <div className="col-span-2">Categoria</div>
             <div className="col-span-1">Importo</div>
@@ -807,11 +788,10 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
               const statusLabel = status === 'paid' ? 'Pagato' : status === 'overdue' ? 'In ritardo' : status === 'due_soon' ? 'In scadenza' : 'Da pagare';
               return (
                 <div key={bill.id} className="px-5 py-4 hover:bg-black/[0.015] transition-colors">
+                  {/* Desktop */}
                   <div className="hidden lg:grid grid-cols-12 gap-4 items-center">
                     <div className="col-span-4 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: `${C.navy}08` }}>
-                        {CATEGORY_ICONS[bill.category] || '📋'}
-                      </div>
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: `${C.navy}08` }}>{CATEGORY_ICONS[bill.category] || '📋'}</div>
                       <div>
                         <div className="font-semibold text-sm">{bill.name}</div>
                         <div className="text-xs opacity-50">{bill.house_name} {bill.auto_renewal ? '· 🔄 Auto' : ''}</div>
@@ -822,10 +802,8 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
                     <div className="col-span-1 text-sm">{FREQ_LABELS[bill.frequency]}</div>
                     <div className="col-span-1 text-sm">Giorno {bill.due_day}</div>
                     <div className="col-span-1">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium"
-                            style={{ background: `${dotColor}15`, color: dotColor }}>
-                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: dotColor }} />
-                        {statusLabel}
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium" style={{ background: `${dotColor}15`, color: dotColor }}>
+                        <span className="w-1.5 h-1.5 rounded-full" style={{ background: dotColor }} />{statusLabel}
                       </span>
                     </div>
                     <div className="col-span-2 flex items-center justify-end gap-2">
@@ -841,9 +819,7 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
                   {/* Mobile */}
                   <div className="lg:hidden">
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style={{ background: `${C.navy}08` }}>
-                        {CATEGORY_ICONS[bill.category] || '📋'}
-                      </div>
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style={{ background: `${C.navy}08` }}>{CATEGORY_ICONS[bill.category] || '📋'}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <div className="font-semibold text-sm truncate">{bill.name}</div>
@@ -851,10 +827,8 @@ function BillsView({ bills, search, setSearch, filterCategory, setFilterCategory
                         </div>
                         <div className="text-xs opacity-50 mt-0.5">{bill.house_name} · {bill.category} · {FREQ_LABELS[bill.frequency]} · Giorno {bill.due_day}</div>
                         <div className="flex items-center gap-2 mt-2.5">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium"
-                                style={{ background: `${dotColor}15`, color: dotColor }}>
-                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: dotColor }} />
-                            {statusLabel}
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium" style={{ background: `${dotColor}15`, color: dotColor }}>
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: dotColor }} />{statusLabel}
                           </span>
                           <div className="flex-1" />
                           {status !== 'paid' ? (
@@ -891,50 +865,36 @@ function HistoryView({ selectedHouse }) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [monthOffset, setMonthOffset] = useState(0);
-
   const targetDate = new Date();
   targetDate.setMonth(targetDate.getMonth() - monthOffset);
   const month = targetDate.getMonth() + 1;
   const year = targetDate.getFullYear();
-  const monthNames = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+  const monthNames = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 
   useEffect(() => {
     setLoading(true);
-    api(`/payments?month=${month}&year=${year}`)
-      .then(data => setHistory(data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    api(`/payments?month=${month}&year=${year}`).then(setHistory).catch(() => {}).finally(() => setLoading(false));
   }, [month, year]);
 
-  const filteredHistory = selectedHouse ? history.filter(p => {
-    // filter by house_name since we don't have house_id on payments directly
-    return true; // server already scopes by user
-  }) : history;
-
-  const total = filteredHistory.reduce((s, p) => s + p.amount, 0);
+  const total = history.reduce((s, p) => s + p.amount, 0);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <button onClick={() => setMonthOffset(o => o + 1)}
-          className="px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-          ← Precedente
-        </button>
+          className="px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5"
+          style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>← Precedente</button>
         <div className="text-center">
           <div className="font-bold text-lg" style={{ fontFamily: 'Playfair Display, serif' }}>{monthNames[month - 1]} {year}</div>
-          <div className="text-xs opacity-50">{filteredHistory.length} pagamenti · {fmt(total)}</div>
+          <div className="text-xs opacity-50">{history.length} pagamenti · {fmt(total)}</div>
         </div>
-        <button onClick={() => setMonthOffset(o => Math.max(0, o - 1))}
-          disabled={monthOffset === 0}
+        <button onClick={() => setMonthOffset(o => Math.max(0, o - 1))} disabled={monthOffset === 0}
           className="px-4 py-2 rounded-xl text-sm font-medium transition-all hover:bg-black/5 disabled:opacity-30"
-          style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
-          Successivo →
-        </button>
+          style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>Successivo →</button>
       </div>
-
       {loading ? (
         <div className="text-center py-12 opacity-50">Caricamento...</div>
-      ) : filteredHistory.length === 0 ? (
+      ) : history.length === 0 ? (
         <div className="text-center py-16 rounded-2xl" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
           <div className="text-4xl mb-3">📭</div>
           <div className="font-semibold">Nessun pagamento registrato</div>
@@ -943,11 +903,9 @@ function HistoryView({ selectedHouse }) {
       ) : (
         <div className="rounded-2xl overflow-hidden" style={{ background: 'white', boxShadow: '0 1px 3px rgba(26,39,68,0.08)' }}>
           <div className="divide-y" style={{ borderColor: '#f8f8f8' }}>
-            {filteredHistory.map(p => (
+            {history.map(p => (
               <div key={p.id} className="px-5 py-4 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: `${C.green}10` }}>
-                  {CATEGORY_ICONS[p.category] || '✓'}
-                </div>
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style={{ background: `${C.green}10` }}>{CATEGORY_ICONS[p.category] || '✓'}</div>
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-sm">{p.bill_name}</div>
                   <div className="text-xs opacity-50">{p.house_name} · {p.category} · Pagato il {new Date(p.paid_date).toLocaleDateString('it-IT')}</div>
@@ -991,13 +949,34 @@ function Modal({ modal, setModal, houses, onSaveBill, onSaveHouse }) {
 
   const handleSave = () => {
     if (isBill) {
-      if (!form.name || !form.amount || !form.house_id) return;
+      if (!form.name.trim()) return;
+      if (!form.amount || parseFloat(form.amount) <= 0) return;
+      if (!form.house_id) return;
       onSaveBill({ ...form, amount: parseFloat(form.amount), due_day: parseInt(form.due_day), id: modal.data?.id });
     } else {
-      if (!form.name) return;
+      if (!form.name.trim()) return;
       onSaveHouse({ ...form, id: modal.data?.id });
     }
   };
+
+  // Don't render bill modal if no houses
+  if (isBill && houses.length === 0) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(26,39,68,0.5)' }}
+           onClick={() => setModal(null)}>
+        <div className="rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center" style={{ background: C.creamLight }} onClick={e => e.stopPropagation()}>
+          <div className="text-4xl mb-4">🏠</div>
+          <h3 className="text-lg font-bold mb-2" style={{ fontFamily: 'Playfair Display, serif' }}>Prima aggiungi una casa</h3>
+          <p className="text-sm opacity-60 mb-6">Per aggiungere un abbonamento devi prima creare almeno una casa.</p>
+          <button onClick={() => setModal({ type: 'house', data: null })}
+            className="px-6 py-3 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 shadow-md"
+            style={{ background: C.navy }}>
+            + Aggiungi Casa
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(26,39,68,0.5)' }}
@@ -1023,7 +1002,8 @@ function Modal({ modal, setModal, houses, onSaveBill, onSaveHouse }) {
               <div>
                 <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50">Nome *</label>
                 <input type="text" value={form.name} onChange={e => set('name', e.target.value)}
-                  placeholder="es. Netflix, Enel Luce..." className="w-full px-4 py-2.5 rounded-xl text-sm outline-none" style={inputStyle} />
+                  placeholder="es. Netflix, Enel Luce, Affitto..."
+                  className="w-full px-4 py-2.5 rounded-xl text-sm outline-none" style={inputStyle} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -1055,17 +1035,14 @@ function Modal({ modal, setModal, houses, onSaveBill, onSaveHouse }) {
               </div>
               <div className="flex items-center gap-3">
                 <button onClick={() => set('auto_renewal', form.auto_renewal ? 0 : 1)}
-                  className="w-11 h-6 rounded-full transition-all relative"
-                  style={{ background: form.auto_renewal ? C.green : C.creamDark }}>
-                  <div className="w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-all"
-                       style={{ left: form.auto_renewal ? 22 : 2 }} />
+                  className="w-11 h-6 rounded-full transition-all relative" style={{ background: form.auto_renewal ? C.green : C.creamDark }}>
+                  <div className="w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-all" style={{ left: form.auto_renewal ? 22 : 2 }} />
                 </button>
                 <span className="text-sm">Rinnovo automatico</span>
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50">Note</label>
-                <textarea value={form.notes} onChange={e => set('notes', e.target.value)}
-                  rows={2} placeholder="Note opzionali..."
+                <textarea value={form.notes} onChange={e => set('notes', e.target.value)} rows={2} placeholder="Note opzionali..."
                   className="w-full px-4 py-2.5 rounded-xl text-sm outline-none resize-none" style={inputStyle} />
               </div>
             </>
@@ -1077,16 +1054,15 @@ function Modal({ modal, setModal, houses, onSaveBill, onSaveHouse }) {
                   {HOUSE_ICONS.map(icon => (
                     <button key={icon} onClick={() => set('icon', icon)}
                       className={`w-10 h-10 rounded-xl text-xl flex items-center justify-center transition-all ${form.icon === icon ? 'ring-2 shadow-md' : 'hover:bg-black/5'}`}
-                      style={form.icon === icon ? { background: `${C.amber}20`, ringColor: C.amber } : { background: 'white' }}>
-                      {icon}
-                    </button>
+                      style={form.icon === icon ? { background: `${C.amber}20`, ringColor: C.amber } : { background: 'white' }}>{icon}</button>
                   ))}
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50">Nome *</label>
                 <input type="text" value={form.name} onChange={e => set('name', e.target.value)}
-                  placeholder="es. Casa Milano..." className="w-full px-4 py-2.5 rounded-xl text-sm outline-none" style={inputStyle} />
+                  placeholder="es. Casa Milano, Appartamento Roma..."
+                  className="w-full px-4 py-2.5 rounded-xl text-sm outline-none" style={inputStyle} />
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1.5 uppercase tracking-wider opacity-50">Indirizzo</label>
@@ -1097,8 +1073,7 @@ function Modal({ modal, setModal, houses, onSaveBill, onSaveHouse }) {
           )}
         </div>
         <div className="px-6 py-4 flex justify-end gap-3" style={{ borderTop: `1px solid ${C.creamDark}` }}>
-          <button onClick={() => setModal(null)}
-            className="px-5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-black/5" style={{ background: C.creamDark }}>Annulla</button>
+          <button onClick={() => setModal(null)} className="px-5 py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-black/5" style={{ background: C.creamDark }}>Annulla</button>
           <button onClick={handleSave}
             className="px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 shadow-md" style={{ background: C.navy }}>
             {isEdit ? 'Salva Modifiche' : isBill ? 'Aggiungi Abbonamento' : 'Aggiungi Casa'}
